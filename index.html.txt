@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #searchBox {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid gray;
+        }
+
+        .book {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        img {
+            height: 120px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Book Finder</h1>
+
+<input type="text" id="searchBox" placeholder="Enter book title...">
+
+<div id="results"></div>
+
+<script>
+    const searchBox = document.getElementById("searchBox");
+    const results = document.getElementById("results");
+
+    searchBox.addEventListener("keyup", function () {
+        let query = searchBox.value.trim();
+        if (query.length < 3) {
+            results.innerHTML = "<p>Type at least 3 characters...</p>";
+            return;
+        }
+
+        fetch(`https://openlibrary.org/search.json?title=${query}`)
+            .then(res => res.json())
+            .then(data => {
+                results.innerHTML = "";
+                data.docs.slice(0, 10).forEach(book => {
+                    let title = book.title;
+                    let author = book.author_name ? book.author_name.join(", ") : "Unknown Author";
+                    let year = book.first_publish_year || "Not Available";
+
+                    let cover = book.cover_i 
+                        ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+                        : "https://via.placeholder.com/120x160?text=No+Cover";
+
+                    results.innerHTML += `
+                        <div class="book">
+                            <img src="${cover}" alt="Book Cover">
+                            <div>
+                                <h3>${title}</h3>
+                                <p><strong>Author:</strong> ${author}</p>
+                                <p><strong>Published:</strong> ${year}</p>
+                            </div>
+                        </div>`;
+                });
+            });
+    });
+</script>
+
+</body>
+</html>
